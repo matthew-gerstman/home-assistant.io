@@ -151,30 +151,10 @@ homekit:
               required: false
               type: string
             adaptive_lighting:
-              description: Only for `light` entities. Exposes Apple's Adaptive Lighting on the light. Only applies to lights that support both brightness and color temperature. The Home app then sends a color temperature schedule that Home Assistant follows until you change the color manually.
+              description: Makes Apple Adaptive Lighting available in the Home app for an individual light that supports brightness and color temperature.
               required: false
               type: boolean
               default: '`false`'
-            min_color_temp_kelvin:
-              description: Only for `light` entities. Overrides the minimum color temperature advertised to HomeKit, in kelvin. This is the warm end of the range. Useful for bulbs that misbehave at the warm end of their advertised range.
-              required: false
-              type: integer
-            max_color_temp_kelvin:
-              description: Only for `light` entities. Overrides the maximum color temperature advertised to HomeKit, in kelvin. This is the cool end of the range. Useful for bulbs that misbehave at the cool end of their advertised range.
-              required: false
-              type: integer
-            rgb_below_kelvin:
-              description: Only for `light` entities. Below this color temperature, Home Assistant sends an `rgb_color` value blended towards `warm_rgb_color` instead of a color temperature. Applies to manual and adaptive color temperature changes. Useful for bulbs whose color LEDs can produce a warmer tone than their white channel.
-              required: false
-              type: integer
-            warm_rgb_color:
-              description: Only for `light` entities. The `[red, green, blue]` color that the warm blend reaches at the lowest advertised color temperature. Only valid together with `rgb_below_kelvin`.
-              required: false
-              type: list
-            floor_rgb_color:
-              description: Only for `light` entities. The `[red, green, blue]` color that the warm blend starts from at `rgb_below_kelvin`. By default the color is derived from `rgb_below_kelvin`. Only valid together with `rgb_below_kelvin`.
-              required: false
-              type: list
             linked_battery_sensor:
               description: The `entity_id` of a `sensor` entity to use as the battery of the accessory.
               required: false
@@ -436,8 +416,9 @@ Recordings are sent to the home hub over a random TCP port, which changes on eve
 
 ## Adaptive lighting
 
-You can expose Apple's Adaptive Lighting on a `light` entity by setting `adaptive_lighting` in `entity_config`.
-The option is only available on bridges configured in YAML.
+Apple Adaptive Lighting adjusts the color temperature of your lights throughout the day and when you change their brightness.
+
+If you configure HomeKit Bridge in YAML, you can enable this feature for individual lights that support brightness and list `color_temp` in their `supported_color_modes` attribute. Light groups and lights that only support `rgbww` are excluded.
 
 ```yaml
 # Example configuration.yaml entry
@@ -450,16 +431,9 @@ homekit:
         adaptive_lighting: true
 ```
 
-The Home app then sends a color temperature schedule to the accessory, and Home Assistant follows it until you change the color manually in HomeKit.
-Changing the color manually stops Adaptive Lighting.
-Turning the light off pauses the schedule instead of stopping it: Home Assistant skips updates while the light is off and resumes the saved schedule when the light turns back on.
-A schedule that is saved when Home Assistant restarts is restored automatically.
+Select Adaptive Lighting for the light in the Home app. Home Assistant follows the schedule from Apple Home while the light is on and restores the schedule after a restart.
 
-Some bulbs accept color temperature commands below the range where they actually produce light.
-For those, you can narrow the range that Home Assistant advertises to HomeKit with `min_color_temp_kelvin` and `max_color_temp_kelvin`, in kelvin.
-
-Bulbs whose color LEDs can produce a warmer tone than their white channel can also blend to an RGB color below a configured temperature.
-Set `rgb_below_kelvin` together with `warm_rgb_color` to enable the blend, and optionally `floor_rgb_color` to choose the color the blend starts from.
+Choosing a color manually in the Home app stops Adaptive Lighting. If you change the color in Home Assistant, the next scheduled update can change it again.
 
 ## Configure Filter
 
